@@ -44,6 +44,7 @@ Nothing here posts or sends on its own. The agents research, draft, and track; N
 | [community-unanswered-questions](playbooks/community-unanswered-questions/SKILL.md) | Find member questions nobody answered. |
 | [copy-trading-getting-started](playbooks/copy-trading-getting-started/SKILL.md) | First-run setup for the Copy Trading agent. |
 | [daily-usage-cap](playbooks/daily-usage-cap/SKILL.md) | Pause all agents' routines for the day when the usage cap is hit. |
+| [all-bots-usage-manager](playbooks/all-bots-usage-manager/SKILL.md) | Check usage across all agents and routines, find waste, and suggest up to 3 cuts. |
 | [double-check-before-changing](playbooks/double-check-before-changing/SKILL.md) | Prove the diagnosis and dry-run before changing live bot code or user data. |
 | [fomo-leaderboard-wallets](playbooks/fomo-leaderboard-wallets/SKILL.md) | Pull top traders and their wallets from the Fomo (fomo.family) leaderboard, read-only, for smart-money scoring. |
 | [founder-questions-lead-mining](playbooks/founder-questions-lead-mining/SKILL.md) | Mine questions people ask recently funded founders on X for content ideas and cold DMs (method by @thatGTMdude). |
