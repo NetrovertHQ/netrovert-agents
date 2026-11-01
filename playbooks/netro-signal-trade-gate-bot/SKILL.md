@@ -7,7 +7,7 @@ description: >-
 # Netro Signal (Telegram trade gate)
 
 ## What it is, in plain words
-A Telegram bot that looks at any token and says BUY, CAREFUL or SKIP with short reasons and a max size, then gives one-tap buttons (Swap on Jupiter/Phantom on Solana, Uniswap on Robinhood Chain, DexScreener). The Swap button is the real-money path: it opens the person's own wallet and they confirm there. The bot never holds keys and never places real trades. Messages are Netrovert-branded ("Netro Signal by Netrovert").
+A Telegram bot that looks at any token and says BUY, CAREFUL or SKIP with short reasons and a max size, then gives one-tap buttons (Basedbot + Swap on Jupiter / limit / DCA on Solana, Uniswap on Robinhood Chain, DexScreener; no Phantom button). The Swap button is the real-money path: it opens the person's own wallet and they confirm there. The bot never holds keys and never places real trades. Messages are Netrovert-branded ("Netro Signal by Netrovert").
 
 - BUY: passes the safety check and the copied wallet isn't losing badly on paper (max size: `size_cap_buy_usd` in config).
 - CAREFUL: warning signs or thin/losing paper record (max size: `size_cap_careful_usd`).
@@ -35,3 +35,6 @@ Folder `tools/copytrade/tg_bot/` (python3). Token is env TELEGRAM_BOT_TOKEN; nev
 
 ## Known limits
 Practice copy fills use the price at push time (up to an hour late). Slow commands: /score takes minutes, /safety up to a minute when Rugcheck is slow; if Rugcheck is down, results show as WARN, never PASS.
+
+## Suggested max
+The user-facing size line reads **Suggested max: $X (you pick the size)**, not a fill. It replaced the older "Max size" / "If you buy keep under" wording on launch cards, gate cards and /settings.
