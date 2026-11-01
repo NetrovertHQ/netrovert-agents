@@ -22,6 +22,7 @@ Nothing here posts or sends on its own. The agents research, draft, and track; N
 
 - **Shared contacts file**: one contacts list every agent reads before suggesting or drafting outreach, so no one gets pitched twice and context isn't lost.
 - **Shared memory**: profile, voice, rates, and preferences are saved once and used by every agent.
+- **Shared wiki (second brain)**: one markdown folder every agent reads first and updates after, with a raw inbox and a weekly stale check. See [shared-wiki-second-brain](playbooks/shared-wiki-second-brain/SKILL.md).
 - **Shared skills / playbooks**: the files in `playbooks/` are reusable instructions any agent can load (e.g. the cold DM rules are used by Job Seeking, New Connections, and NFT Tracker).
 - **Scheduled routines**: each agent runs its own daily or weekly routines (scans, check-ins, pulses) and stays silent when there's nothing new. A shared usage-cap playbook pauses all of them at once when needed.
 
@@ -35,6 +36,7 @@ Nothing here posts or sends on its own. The agents research, draft, and track; N
 | [bounty-hackathon-breakdown](playbooks/bounty-hackathon-breakdown/SKILL.md) | Standard card for any bounty or hackathon: rules, prizes, route to winning, sponsor risk. |
 | [bounty-hunter-getting-started](playbooks/bounty-hunter-getting-started/SKILL.md) | First-run setup for the Bounties and Hackathons agent. |
 | [check-every-related-path](playbooks/check-every-related-path/SKILL.md) | When verifying a bot fix, exercise every related menu, command, and button path. |
+| [shared-wiki-second-brain](playbooks/shared-wiki-second-brain/SKILL.md) | One shared, self-maintaining markdown wiki for a team of agents (Karpathy LLM-wiki pattern), with a template. |
 | [cold-dm-sweet-spot](playbooks/cold-dm-sweet-spot/SKILL.md) | Rules for short, human cold DMs with the ask up front. |
 | [community-foul-language-watch](playbooks/community-foul-language-watch/SKILL.md) | Flag abusive messages, count strikes, remove repeat offenders only with approval. |
 | [community-pulse-getting-started](playbooks/community-pulse-getting-started/SKILL.md) | Connect Discord, Telegram, and X group chats to Community Pulse. |
