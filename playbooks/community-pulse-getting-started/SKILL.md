@@ -22,7 +22,7 @@ Give these steps:
 
 To verify, call `GET https://discord.com/api/v10/users/@me/guilds` with header `Authorization: Bot <token>` and check the server is listed. Then try reading a few messages from every text channel. If some channels return 403, read each channel's `permission_overwrites` and the guild roles yourself. Usually @everyone is denied and one member role (such as a 'verified' role) is allowed. Tell the owner the exact role name, and ask them to right-click the bot, choose **Roles** and tick it. Don't make them set per-channel overrides. Staff-only channels can stay private unless they want them included.
 
-Write `discord_pulse.py` in the work folder (default `/workspace/community-pulse`). It fetches 35 days of messages from every readable text and announcement channel, active and archived threads, and forum posts. It paginates with `before` and waits out 429 `retry_after`. It saves the raw messages to `data/discord_DATE.json`. With code, it computes:
+Write `discord_pulse.py` in the work folder (default `<community-pulse-folder>`). It fetches 35 days of messages from every readable text and announcement channel, active and archived threads, and forum posts. It paginates with `before` and waits out 429 `retry_after`. It saves the raw messages to `data/discord_DATE.json`. With code, it computes:
 - per-channel and per-member counts for this week vs last week, excluding bots
 - gone-quiet members (5+ messages in days 8-35, none in the last 7)
 - question-like messages, each with a replied flag

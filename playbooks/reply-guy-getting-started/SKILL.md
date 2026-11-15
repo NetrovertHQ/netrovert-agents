@@ -15,7 +15,7 @@ Ask these one at a time:
 
 Then:
 - Save the handle, niches, voice rules and limits as memory.
-- Save the handles to /workspace/mutuals_active.txt in the format `handle | note | status`.
-- Write their example replies to /workspace/voice.md.
+- Save the handles to <mutuals-file> in the format `handle | note | status`.
+- Write their example replies to <voice-file>.
 - Create the routines at the cadence they chose.
 - Send a first small batch.

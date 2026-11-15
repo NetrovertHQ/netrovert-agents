@@ -1,29 +1,35 @@
 # netrovert-agents
 
-Netrovert ([@netrovertHQ](https://x.com/netrovertHQ)) is a crypto and AI content creator based in Lagos. This repo documents the team of 11 AI agents, running on Grok Bot, that help run the career and community side of things, plus the shared playbooks they follow.
+Netrovert ([@netrovertHQ](https://x.com/netrovertHQ)) is a crypto and AI content creator based in Lagos. This repo documents the team of 11 AI agents, running on Grok Bot, that help run the career and community side of things, plus the shared playbooks they follow. Technically there's a 12th now.
 
 Nothing here posts or sends on its own. The agents research, draft, and track; Netrovert approves and sends.
 
+The playbooks are public and free to use. Star or fork the repo, then swap the placeholders for your own files and accounts.
+
 ## The agents
 
-- **Job Seeking**: Finds roles and freshly funded projects, researches leads, drafts pitches, fills and submits applications. Runs a daily scan and a morning check-in on replies and follow-ups.
+- **Chief of Staff**: Runs the career side. Job and lead scans, research, pitches, applications, the morning check-in, usage reports, and the brand guide.
 - **Current Jobs**: Keeps track of active client work, deliverables, and deadlines.
-- **Bounties and Hackathons**: Scans bounty boards and hackathons, breaks each one down (rules, prizes, where to submit, sponsor risk) and suggests how to win it.
-- **New Connections**: Suggests people to connect with on X each day and drafts the DMs.
+- **Brainstorming / Research / Writing**: General thinking partner for ideas, research, and drafts, plus two strong post ideas a day.
 - **Reply Guy**: Drafts replies and quote posts on X in Netrovert's voice for mutuals and people worth engaging.
+- **New Connections**: Suggests people to connect with on X each day and drafts the DMs.
 - **Community Pulse**: Watches community health across Discord, Telegram, and X group chats. Weekly pulse, unanswered questions, and a foul-language watch.
+- **Bounties and Hackathons**: Scans bounty boards and hackathons, breaks each one down (rules, prizes, where to submit, sponsor risk) and suggests how to win it.
 - **NFT Tracker**: Spots early, pre-mint NFT projects on X and watches established collections for whale sweeps.
+- **Copy Trading**: Monitors wallets and tokens, with a rug-risk check before anything is flagged. Playbooks: getting started, smart-money finder, wallet tracker, Fomo leaderboard wallets, X call tracker, token safety check, paper-trade auditor, Netro Signal trade gate bot.
 - **Video Generation**: Generates and edits video clips for content and video bounties.
 - **Relocation Assistant**: Researches relocation options, visas, and logistics.
-- **Brainstorming / Research / Writing**: General thinking partner for ideas, research, and drafts.
-- **Copy Trading**: Monitors wallets and tokens, with a rug-risk check before anything is flagged. Playbooks: getting started, smart-money finder, wallet tracker, Fomo leaderboard wallets, X call tracker, token safety check, paper-trade auditor, Netro Signal trade gate bot.
+
+Technically there's a 12th now:
+
+- **Netro Signal Scaling**: Owns growth and product work for Netro Signal ([@NetroSignal](https://x.com/NetroSignal)), the Telegram trade-gate and signal bot — the product, the code, and the growth.
 
 ## How they work together
 
 - **Shared contacts file**: one contacts list every agent reads before suggesting or drafting outreach, so no one gets pitched twice and context isn't lost.
 - **Shared memory**: profile, voice, rates, and preferences are saved once and used by every agent.
 - **Shared wiki (second brain)**: one markdown folder every agent reads first and updates after, with a raw inbox and a weekly stale check. See [shared-wiki-second-brain](playbooks/shared-wiki-second-brain/SKILL.md).
-- **Shared skills / playbooks**: the files in `playbooks/` are reusable instructions any agent can load (e.g. the cold DM rules are used by Job Seeking, New Connections, and NFT Tracker).
+- **Shared skills / playbooks**: the files in `playbooks/` are reusable instructions any agent can load (e.g. the cold DM rules are used by Chief of Staff, New Connections, and NFT Tracker).
 - **Scheduled routines**: each agent runs its own daily or weekly routines (scans, check-ins, pulses) and stays silent when there's nothing new. A shared usage-cap playbook pauses all of them at once when needed.
 
 ## Playbooks
@@ -48,8 +54,9 @@ Nothing here posts or sends on its own. The agents research, draft, and track; N
 | [double-check-before-changing](playbooks/double-check-before-changing/SKILL.md) | Prove the diagnosis and dry-run before changing live bot code or user data. |
 | [fomo-leaderboard-wallets](playbooks/fomo-leaderboard-wallets/SKILL.md) | Pull top traders and their wallets from the Fomo (fomo.family) leaderboard, read-only, for smart-money scoring. |
 | [founder-questions-lead-mining](playbooks/founder-questions-lead-mining/SKILL.md) | Mine questions people ask recently funded founders on X for content ideas and cold DMs (method by @thatGTMdude). |
-| [getting-started](playbooks/getting-started/SKILL.md) | First-run setup for the Job Seeking agent. |
+| [getting-started](playbooks/getting-started/SKILL.md) | First-run setup for the Chief of Staff agent. |
 | [identify-contest-from-prize-pool](playbooks/identify-contest-from-prize-pool/SKILL.md) | Find the real contest behind a teaser that only shows a prize pool. |
+| [kol-management-playbook](playbooks/kol-management-playbook/SKILL.md) | Plan, pitch, and deliver a KOL (crypto influencer) campaign, or evaluate a KOL-manager role. |
 | [netro-signal-trade-gate-bot](playbooks/netro-signal-trade-gate-bot/SKILL.md) | Run, fix or extend the Netro Signal Telegram trade-gate bot (verdict cards, owner tools, practice mode). |
 | [nft-early-project-scan](playbooks/nft-early-project-scan/SKILL.md) | Find pre-mint NFT projects on X and draft collab DMs. |
 | [nft-sweep-watch](playbooks/nft-sweep-watch/SKILL.md) | Detect whale sweeps on established NFT collections. |
@@ -61,6 +68,7 @@ Nothing here posts or sends on its own. The agents research, draft, and track; N
 | [reply-to-lead](playbooks/reply-to-lead/SKILL.md) | Draft a reply when a pitched lead responds, sends an offer, or asks for samples. |
 | [shared-contacts](playbooks/shared-contacts/SKILL.md) | Keep one shared contacts file in sync across all agents. |
 | [smart-money-finder](playbooks/smart-money-finder/SKILL.md) | Score and rank crypto wallets worth copying by realized PnL, win rate, and copyability. |
+| [telegram-one-at-a-time-drafts](playbooks/telegram-one-at-a-time-drafts/SKILL.md) | Send ready-to-paste outreach drafts one person at a time through a one-way Telegram alert bot. |
 | [token-safety-check](playbooks/token-safety-check/SKILL.md) | PASS/WARN/KILL rug-risk check before flagging any token. |
 | [video-bounty-playbook](playbooks/video-bounty-playbook/SKILL.md) | Patterns for planning and posting video bounty entries. |
 | [wallet-tracker](playbooks/wallet-tracker/SKILL.md) | Watch crypto wallets for new buys and sells and alert with a token safety verdict. |

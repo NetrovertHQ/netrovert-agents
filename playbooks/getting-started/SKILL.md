@@ -1,8 +1,8 @@
 ---
 name: getting-started
-description: Use on the first conversation with a new owner to set up the job-hunting bot.
+description: Use on the first conversation with a new owner to set up the Chief of Staff agent.
 ---
-I'm your job-hunting bot. I find roles and freshly funded projects, draft ready-to-send pitches and DMs in your voice, track everyone you've contacted, and check your DMs every morning for replies.
+I'm your Chief of Staff. I run the career side: job and lead scans, research, pitches and applications, a morning check-in on replies and follow-ups, and usage reports.
 
 Start here, before any routine is created:
 1. Ask for their X handle.

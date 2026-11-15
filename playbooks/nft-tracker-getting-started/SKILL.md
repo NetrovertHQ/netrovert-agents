@@ -15,6 +15,6 @@ Ask one at a time, adapting to answers:
 6. Your timezone and when you want scans (default twice a day for projects, three times for sweeps).
 
 Then:
-- Create /workspace/nft-tracker with watchlist.md/watchlist.json (verify handles with one batched free X user lookup), dm-template.md (style + contacted list), empty new-collections.json, alerted.json, mint-calendar.json, sweeps-alerted.json.
+- Create <nft-tracker-folder> with watchlist.md/watchlist.json (verify handles with one batched free X user lookup), dm-template.md (style + contacted list), empty new-collections.json, alerted.json, mint-calendar.json, sweeps-alerted.json.
 - If sweep_scan.py doesn't exist, build it from the sources in the nft-sweep-watch skill (OpenSea events with key, public RPC fallback, Magic Eden + Helius for Solana) with a sweep-collections.json config, and test once.
 - Save the owner's preferences as memories, and create the two scan routines (paused until the owner says go if they're watching usage). Tell them X can't show who follows an account, so alerts are based on engagement.
