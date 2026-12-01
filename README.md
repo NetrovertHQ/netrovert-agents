@@ -42,6 +42,7 @@ Technically there's a 12th now:
 | [bounty-hackathon-breakdown](playbooks/bounty-hackathon-breakdown/SKILL.md) | Standard card for any bounty or hackathon: rules, prizes, route to winning, sponsor risk. |
 | [bounty-hunter-getting-started](playbooks/bounty-hunter-getting-started/SKILL.md) | First-run setup for the Bounties and Hackathons agent. |
 | [check-every-related-path](playbooks/check-every-related-path/SKILL.md) | When verifying a bot fix, exercise every related menu, command, and button path. |
+| [cinetic-code-built-films](playbooks/cinetic-code-built-films/SKILL.md) | Make short code-built films (launch, update, walkthrough, ad) with the cinetic skill and Remotion. |
 | [shared-wiki-second-brain](playbooks/shared-wiki-second-brain/SKILL.md) | One shared, self-maintaining markdown wiki for a team of agents (Karpathy LLM-wiki pattern), with a template. |
 | [cold-dm-sweet-spot](playbooks/cold-dm-sweet-spot/SKILL.md) | Rules for short, human cold DMs with the ask up front. |
 | [community-foul-language-watch](playbooks/community-foul-language-watch/SKILL.md) | Flag abusive messages, count strikes, remove repeat offenders only with approval. |
@@ -54,7 +55,9 @@ Technically there's a 12th now:
 | [double-check-before-changing](playbooks/double-check-before-changing/SKILL.md) | Prove the diagnosis and dry-run before changing live bot code or user data. |
 | [fomo-leaderboard-wallets](playbooks/fomo-leaderboard-wallets/SKILL.md) | Pull top traders and their wallets from the Fomo (fomo.family) leaderboard, read-only, for smart-money scoring. |
 | [founder-questions-lead-mining](playbooks/founder-questions-lead-mining/SKILL.md) | Mine questions people ask recently funded founders on X for content ideas and cold DMs (method by @thatGTMdude). |
+| [follow-signal-lead-mining](playbooks/follow-signal-lead-mining/SKILL.md) | Find job, client and sponsor leads from who notable accounts just followed (follow-alert bot exports). |
 | [getting-started](playbooks/getting-started/SKILL.md) | First-run setup for the Chief of Staff agent. |
+| [high-agency-mode](playbooks/high-agency-mode/SKILL.md) | Default operating mode: find a way, act, then report, with a full-effort standard for every task. |
 | [identify-contest-from-prize-pool](playbooks/identify-contest-from-prize-pool/SKILL.md) | Find the real contest behind a teaser that only shows a prize pool. |
 | [kol-management-playbook](playbooks/kol-management-playbook/SKILL.md) | Plan, pitch, and deliver a KOL (crypto influencer) campaign, or evaluate a KOL-manager role. |
 | [netro-signal-trade-gate-bot](playbooks/netro-signal-trade-gate-bot/SKILL.md) | Run, fix or extend the Netro Signal Telegram trade-gate bot (verdict cards, owner tools, practice mode). |
