@@ -1,6 +1,6 @@
 # LUCI close-match reply draft, 2026-12-22
 
-To: Runze Yang <jimmy.y@memories.ai>
+To: Runze Yang <[email redacted]>
 Thread: 1a29c00a841a6079, Re: sponsored LUCI workflow video pitch
 Status: drafted, not sent
 
