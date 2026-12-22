@@ -46,7 +46,7 @@ Discord + Telegram usernames; account existence/IDs: Kling numeric ID, Dreamina 
 ## Submission log 2026-12-19
 - Dreamina SUBMITTED (confirmation, no ref)
 - Batch A: SUBMITTED Krea, Ideogram (username entered netroverthq + note), Vidu, OpenArt CPP, Viggle, Keyframe, Flick, Tencent. BLOCKED Runway Rewards (needs Runway account first; form errored 3x), Plot Party (sign-in modal at submit; needs account).
-- Note: tool-account email used = thenetroverthq@gmail.com everywhere; ensure accounts exist under it if approved.
+- Note: tool-account email used = [email redacted] everywhere; ensure accounts exist under it if approved.
 - Batch C: SUBMITTED Luma (future cohort interest; reopen ~6mo, reply 3-4wk if fit), OpenArtist, Tripo, ImagineArt (terms: 6mo, 3 posts/mo + 5 comments/mo), Enter Pro (needs account under same email to tie), Pika (form recorded; NDA may be emailed - NOT signed, user decision). BLOCKED Cuddler (sign-in/account required).
 - Batch B: SUBMITTED Wan, Hailuo (UID retrieved via Google sign-in, age 18-24 user-confirmed), Runway CPP, Recraft, Meshy, Framia, Migoo, YouArt (join YouArt Discord for verification), Vorla. BLOCKED DomoAI (required PayPal account field; payout pref USDC/Grey).
 - TOTAL 2026-12-19: 24 CPP submitted. Blocked: Runway Rewards, Plot Party, Cuddler, DomoAI. Skipped Kling (user). Vivago submitted 2026-12-10 prior.
@@ -67,7 +67,7 @@ Discord + Telegram usernames; account existence/IDs: Kling numeric ID, Dreamina 
 - Plot Party: ACCEPTED. Welcome email 2026-12-21 09:33 WAT from Plot Party Team: complimentary 1-month Partner membership already activated, no payment required. Next steps in email: read the PlotParty brief, apply for the Affiliate Program (email says earn up to 30% commission), share creations tagged #PlotParty. Separate Rewardful email 09:38 WAT ("Welcome to Plot Party 25%") asked to confirm email address for the unique affiliate link. Per same-day main-chat records, affiliate setup was already completed after that email: 25% commission on payments within the first 3 months, code NETROVERTPLOT, live link https://plotparty.ai/home?via=NETROVERTPLOT. No further confirmation action pending from this check.
 - Cuddler: no reply found in Gmail (all folders including spam checked 2026-12-21). Still queued under review per 2026-12-19 submission.
 - Other CPPs submitted 2026-12-19: no new acceptance or rejection reply found in Gmail in this check. Firecrawl receipt (review within 10 business days per its email) and Higgsfield/ElevenLabs application receipts from 2026-12-20 were already known.
-- Runway Rewards: single authorized retry made 2026-12-21. Signed-in account verified as Netrovert / thenetroverthq, Personal Free, thenetroverthq@gmail.com. Form filled with tracker details, Submit clicked once, site returned: "There was an error submitting your application. Please try again later." No confirmation or enrolled state. Still blocked, not submitted. No payment, payout, wallet, bank, NDA or ID details entered.
+- Runway Rewards: single authorized retry made 2026-12-21. Signed-in account verified as Netrovert / thenetroverthq, Personal Free, [email redacted]. Form filled with tracker details, Submit clicked once, site returned: "There was an error submitting your application. Please try again later." No confirmation or enrolled state. Still blocked, not submitted. No payment, payout, wallet, bank, NDA or ID details entered.
 - Blocked remains: Runway Rewards site error, DomoAI PayPal decision.
 
 ## List check 2026-12-22 (timikareem list)

@@ -146,7 +146,7 @@ Audit the skill before the skill audits your machine.
 ## Sources checked
 - JFrog LeaderboardCoup reporting, December 21, 2026, via BleepingComputer December 22, 2026: https://www.bleepingcomputer.com/news/security/vercel-removes-9-100-malicious-ai-skills-stealing-windows-credentials/
 - Anthropic enterprise skills guidance on review, code execution, network access, and credentials: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise
-- Outlier reference, not copied for claims: https://x.com/bobopig57/status/2135088341729378508
+- Outlier reference, not copied for claims: https://x.com/bobopig57
 
 ## Verification notes
 - Counts conflict across reports as waves were counted, so draft says thousands, not a single exact total.
