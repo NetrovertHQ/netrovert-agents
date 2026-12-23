@@ -243,13 +243,13 @@ def narr_words(tc):
 
 
 def buttons(token, chain, tc):
-    m = tc.get("market") or {}; ds = m.get("url") or f"https://dexscreener.com/{chain}/{token}"
+    m = tc.get("market") or {}; ds = m.get("url") or f"https://dexscreener.com/{chain}/{token}"; birdeye = f"https://birdeye.so/token/{token}?chain={chain}" if chain in ("solana", "base", "bsc") else None
     if chain == "solana":  # Jupiter URLs checked 2026-10-20: /swap, /limit and /recurring (DCA) all load for SOL-<mint>
         jup = f"https://jup.ag/swap/SOL-{token}"
         phantom = f"https://phantom.app/ul/browse/{quote(jup, safe='')}?ref={quote('https://jup.ag', safe='')}"
         return [("Swap on Jupiter", jup), ("Set limit order", f"https://jup.ag/limit/SOL-{token}"),
-                ("Buy in pieces (DCA)", f"https://jup.ag/recurring/SOL-{token}"), ("Open in Phantom", phantom), ("DexScreener", ds)]
-    b = [("DexScreener", ds)]; dex = (m.get("dex") or "").lower(); tpl = EVM_DEX_SWAP.get(dex)
+                ("Buy in pieces (DCA)", f"https://jup.ag/recurring/SOL-{token}"), ("Open in Phantom", phantom), ("DexScreener", ds), ("Birdeye Terminal", birdeye)]
+    b = [("DexScreener", ds)] + ([("Birdeye Terminal", birdeye)] if birdeye else []); dex = (m.get("dex") or "").lower(); tpl = EVM_DEX_SWAP.get(dex)
     if not tpl and chain in CHAIN_SWAP: dex = CHAIN_SWAP[chain]; tpl = EVM_DEX_SWAP[dex]  # top pool on a DEX we have no link for
     if tpl: b.insert(0, (f"Swap on {dex.capitalize()}", tpl.format(chain=chain, token=token)))
     return b
@@ -347,7 +347,7 @@ def card_text(g, header=None, footer=True, size_line=True):
         L.append(f"<b>If you buy:</b> keep it under ${g['size_cap_usd']}." if g["size_cap_usd"] else "<b>Our call:</b> don't buy this one.")
     if g["loss_warning"]: L.append(f"⚠️ {esc(g['loss_warning'])}")
     if g.get("chain") == "solana" and g.get("verdict") != "SKIP": L.append(esc(MEV_LINE))
-    if footer: L += ["", footer if isinstance(footer, str) else FOOTER]
+    footer = ((footer if isinstance(footer, str) else FOOTER) + (chr(10) + "<i>Powered by Birdeye Data</i>" if g.get("chain") in ("solana", "base", "bsc") else "")) if footer else footer; L += ["", footer] if footer else []
     return Html("\n".join(L))
 
 
