@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """gate.py: trade gate. Plain-words verdict BUY / CAREFUL / SKIP for one token + source wallet.
 Never holds keys, never signs, never trades. It only reads the other tools' output.
@@ -7,7 +8,6 @@ python3 gate.py <token> [--chain solana] [--wallet "E/acc guy"] [--scan-file ../
 import argparse, html, json, os, subprocess, sys, threading, time
 TC_SLOTS = threading.BoundedSemaphore(5)  # at most 5 token_check subprocesses at once (heavy lane 6 + launch pool 3 share these)
 from datetime import datetime, timezone, timedelta
-from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 CFG_PATH = os.path.join(HERE, "config.json")
@@ -27,7 +27,7 @@ EVM_DEX_SWAP = {  # dexId from DexScreener -> swap URL template (just links, use
 
 EVM_DEX_SWAP["velodrome"] = "https://velodrome.finance/swap?to={token}"
 CHAIN_SWAP = {"ethereum": "uniswap", "base": "uniswap", "arbitrum": "uniswap", "polygon": "uniswap", "bsc": "pancakeswap",
-              "hyperevm": "hyperswap", "ink": "velodrome"}  # fallback swap link per chain
+              "hyperevm": "hyperswap", "ink": "velodrome", "elysium": "uniswap"}  # fallback; elysium Uniswap URL checked 2026-11-09
 
 
 def atomic_dump(o, p, **kw):
@@ -108,16 +108,19 @@ def public_name(addr):
     return e["label"] if e else f"wallet {short_addr(addr)}"
 
 
-def token_check(token, chain=None, narrative=True):
-    """Cached ~10 min per token and shared by all users (cache.CHECKS); errors aren't cached."""
+def token_check(token, chain=None, narrative=True, refresh=False):
+    """Cached ~10 min per token and shared by all users (cache.CHECKS); errors aren't cached.
+    refresh=True skips the cache so user-initiated Solana checks can request a fresh Rugcheck report."""
     import cache
     chain = norm_chain(chain)
+    if refresh:
+        return _token_check(token, chain, narrative, refresh=True)
     return cache.CHECKS.get((token.lower(), chain, bool(narrative)), lambda: _token_check(token, chain, narrative),
                             ok=lambda d: d.get("exit_code") in (0, 1, 2) and bool(d.get("verdict")))
 
 
-def _token_check(token, chain=None, narrative=True):
-    cmd = [sys.executable, TC, token, "--json"] + ([] if narrative else ["--no-narrative"]) + (["--chain", chain] if chain else [])
+def _token_check(token, chain=None, narrative=True, refresh=False):
+    cmd = [sys.executable, TC, token, "--json"] + ([] if narrative else ["--no-narrative"]) + (["--chain", chain] if chain else []) + (["--refresh"] if refresh else [])
     try:
         with TC_SLOTS: r = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg().get("token_check_timeout_s", 120))
         d = json.loads(r.stdout) if r.stdout.strip() else {}
@@ -125,6 +128,25 @@ def _token_check(token, chain=None, narrative=True):
         return d
     except Exception as e:
         return {"exit_code": 3, "error": str(e)[:200]}
+
+
+def rugcheck_ok(tc_or_g, chain=None):
+    """True when Rugcheck actually returned data for a Solana token."""
+    if not tc_or_g:
+        return False
+    ch = chain or tc_or_g.get("chain")
+    if ch and ch != "solana":
+        return False
+    if tc_or_g.get("rugcheck_ok") is True and (not ch or ch == "solana"):
+        return True
+    return (tc_or_g.get("sources") or {}).get("rugcheck") == "ok" and (not ch or ch == "solana")
+
+
+def rugcheck_credit_html(tc_or_g, chain=None):
+    """Italic attribution, or empty when Rugcheck did not return data / not Solana."""
+    if not rugcheck_ok(tc_or_g, chain):
+        return ""
+    return "\n<i>Checked by Rugcheck</i>"
 
 
 def wallet_record(label):
@@ -220,13 +242,22 @@ def tc_reasons(tc, limit=2):
     fails.sort(key=lambda c: (c.get("severity") != "kill",))
     if any(c.get("check") == "lp_unlocked_tiny" for c in fails): fails = [c for c in fails if c.get("check") != "lp_lock"]
     for c in fails:
-        t = FRIENDLY.get(c.get("check"))
+        t = c.get("card_reason") or FRIENDLY.get(c.get("check"))
+        if not t:
+            t = c.get("reason")
         if t and t not in out and c.get("check") != "profile": out.append(t)
     unk = [c for c in checks if c.get("status") == "unknown"]
     if unk and len(unk) >= 3: out.append("Some safety data didn't load, so treat this as unchecked")
     elif unk and any(c["check"] in ("owner_powers",) for c in unk): out.append("We couldn't tell whether the owner gave up control")
     out = out[:limit]
-    if m.get("liq_usd"): out.append(f"{usd_short(m['liq_usd'])} in the pool · {usd_short(m.get('vol_24h'))} traded today")
+    deep = m.get("liq_usd")
+    agg = m.get("agg_liq_usd")
+    liq_show = agg if agg else deep
+    if liq_show:
+        if agg and deep and float(agg) > float(deep or 0) * 1.15:
+            out.append(f"{usd_short(agg)} in liquidity · {usd_short(m.get('vol_24h'))} traded today")
+        else:
+            out.append(f"{usd_short(liq_show)} in the pool · {usd_short(m.get('vol_24h'))} traded today")
     if not fails and not unk: out.insert(0, "Passed every safety check")
     return out
 
@@ -242,30 +273,70 @@ def narr_words(tc):
     return words + (f": {cat}" if cat else "")
 
 
+BIRDEYE_CHAINS = ("solana", "base", "bsc")  # 26 Dec 2026: Birdeye Terminal button + Powered by Birdeye Data credit
+BASEDBOT_REF = "netrovert1"  # owner's Basedbot referral code: change here
+BASEDBOT_CHAINS = ("solana", "base", "ethereum", "bsc")
+
+
+def basedbot_button(token, chain, verdict=None, tc_verdict=None):
+    """Deep link into the user's own Basedbot (no keys, no trades here). None on unsupported chains or SKIP/KILL."""
+    if chain not in BASEDBOT_CHAINS or not token or verdict == "SKIP" or tc_verdict == "KILL": return None
+    if re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", token):  # counted redirect (nginx /go/bb/, basedbot_taps.log)
+        return ("⚡ Buy on Basedbot", f"https://96-30-198-115.sslip.io/go/bb/{token}")
+    return ("⚡ Buy on Basedbot", f"https://t.me/based_eth_bot?start=r_{BASEDBOT_REF}_b_{token}")
+
+
 def buttons(token, chain, tc):
-    m = tc.get("market") or {}; ds = m.get("url") or f"https://dexscreener.com/{chain}/{token}"; birdeye = f"https://birdeye.so/token/{token}?chain={chain}" if chain in ("solana", "base", "bsc") else None
+    m = tc.get("market") or {}; ds = m.get("url") or f"https://dexscreener.com/{chain}/{token}"
+    birdeye = ("Birdeye Terminal", f"https://birdeyeterminal.com/{chain}/token/{token}") if chain in BIRDEYE_CHAINS else None  # Birdeye credit, 26 Dec 2026
     if chain == "solana":  # Jupiter URLs checked 2026-10-20: /swap, /limit and /recurring (DCA) all load for SOL-<mint>
         jup = f"https://jup.ag/swap/SOL-{token}"
-        phantom = f"https://phantom.app/ul/browse/{quote(jup, safe='')}?ref={quote('https://jup.ag', safe='')}"
         return [("Swap on Jupiter", jup), ("Set limit order", f"https://jup.ag/limit/SOL-{token}"),
-                ("Buy in pieces (DCA)", f"https://jup.ag/recurring/SOL-{token}"), ("Open in Phantom", phantom), ("DexScreener", ds), ("Birdeye Terminal", birdeye)]
-    b = [("DexScreener", ds)] + ([("Birdeye Terminal", birdeye)] if birdeye else []); dex = (m.get("dex") or "").lower(); tpl = EVM_DEX_SWAP.get(dex)
+                ("Buy in pieces (DCA)", f"https://jup.ag/recurring/SOL-{token}"), ("DexScreener", ds),
+                ("Birdeye Terminal", f"https://birdeyeterminal.com/solana/token/{token}")]  # Birdeye credit, 26 Dec 2026
+    b = [("DexScreener", ds)]; dex = (m.get("dex") or "").lower(); tpl = EVM_DEX_SWAP.get(dex)
     if not tpl and chain in CHAIN_SWAP: dex = CHAIN_SWAP[chain]; tpl = EVM_DEX_SWAP[dex]  # top pool on a DEX we have no link for
     if tpl: b.insert(0, (f"Swap on {dex.capitalize()}", tpl.format(chain=chain, token=token)))
+    if birdeye: b.append(birdeye)
     return b
 
 
-def gate(token, chain=None, wallet=None, scan_file=None, tc=None, narrative=True):
+BM_FLAGS = ("top10_holders", "insiders")  # Nov 17 2026: Bubblemaps holder map, only when we flag holders (Solana only)
+def bubblemaps_button(token, chain, tc):
+    try:
+        if chain != "solana" or not token: return None
+        if not any(c.get("check") in BM_FLAGS and c.get("status") == "fail" for c in (tc.get("checks") or [])): return None
+        return ("🫧 Holder map", "https://96-30-198-115.sslip.io/go/bm/sol/" + token)
+    except Exception:
+        return None
+
+
+_VSRC = {"launches": "call", "fomo": "call", "bot": "alert", "alerts": "alert", "dexpaid": "call"}
+
+
+def _count_verdict(verdict):
+    """Nov 1 2026: bump practice/verdict_totals.json in a background thread. Never raises or slows the verdict."""
+    try:
+        import sys, threading, ledger
+        mod = os.path.splitext(os.path.basename(sys._getframe(2).f_code.co_filename))[0]
+        threading.Thread(target=ledger.record_verdict, args=(verdict or "SKIP", _VSRC.get(mod, "user_check")), daemon=True).start()
+    except Exception:
+        pass
+
+
+def gate(token, chain=None, wallet=None, scan_file=None, tc=None, narrative=True, refresh=False, score_for=None):
     chain = norm_chain(chain)
     c = cfg(); w = find_wallet(wallet) if isinstance(wallet, str) else wallet
     chain = chain or (w["chain"] if w else None)
-    tc = tc or token_check(token, chain, narrative); chain = tc.get("chain") or chain or "solana"
+    tc = tc or token_check(token, chain, narrative, refresh=refresh); chain = tc.get("chain") or chain or "solana"
     v = tc.get("verdict"); m = tc.get("market") or {}
     reasons, verdict = [], None
     rec = wallet_record(w["label"]) if w else None
     dump = instant_dump(token, w["address"] if w else None, scan_file)
     if tc.get("exit_code") == 3 or not v:
-        verdict = "SKIP"; reasons.append("We couldn't find this token. Check the address and chain")
+        verdict = "SKIP"
+        reasons.append("The safety check couldn't complete. Try again before buying" if tc.get("error")
+                       else "We couldn't find this token. Check the address and chain")
     elif v == "KILL":
         verdict = "SKIP"; reasons += [r for r in tc_reasons(tc, 2) if "traded today" not in r] or ["It failed a deal-breaker safety check"]
     elif not m.get("liq_usd"):
@@ -280,24 +351,41 @@ def gate(token, chain=None, wallet=None, scan_file=None, tc=None, narrative=True
         reasons.append({"ok": f"{rec['label']} is doing well on our fake trades ({rec['wins']} of {rec['trades']} won)",
                         "failing": f"{rec['label']} is losing on our fake trades ({rec['wins']} of {rec['trades']} won)",
                         "thin": f"We haven't seen enough of {rec['label']}'s trades to trust them yet"}[rec["status"]])
+    if verdict == "SKIP" and not any(reasons):
+        reasons.append("A deal-breaker safety or liquidity risk was detected, so avoid this token")
     cap = {"BUY": c.get("size_cap_buy_usd", 50), "CAREFUL": c.get("size_cap_careful_usd", 25)}.get(verdict, 0)
     lim = c.get("daily_loss_limit_usd"); lost = todays_loss(); warn = None
     if lim and lost >= lim: warn = f"You're down {usd_short(lost)} today, past your {usd_short(lim)} limit. Maybe call it a day."
     elif lim and lost >= 0.7 * lim: warn = f"You're down {usd_short(lost)} today (your limit is {usd_short(lim)})."
-    return {"verdict": verdict, "token": token, "chain": chain, "symbol": tc.get("symbol") or m.get("symbol") or "?",
+    _count_verdict(verdict)
+    sc = None
+    if score_for is not None:  # Dec 8 2026: score line, only for user-pasted checks (flag SCORE_CARD, owner always); never raises
+        try:
+            import scorecard, narrheat
+            sc = scorecard.build(tc, verdict, token, chain, score_for, c.get("owner_chat_id"), heat_fn=narrheat.heat)
+        except Exception:
+            sc = None
+    return {"score_line": sc["line"] if sc else None, "score_info": sc, "verdict": verdict, "token": token, "chain": chain, "symbol": tc.get("symbol") or m.get("symbol") or "?",
             "contract": ((tc.get("security") or {}).get("contract_name"), (tc.get("security") or {}).get("open_source")),
             "wallet": w["label"] if w else None, "reasons": [r for r in reasons if r][:3], "size_cap_usd": cap, "loss_warning": warn,
-            "token_check": {"verdict": v, "score": tc.get("score")}, "narrative": narr_words(tc), "price_usd": m.get("price_usd"), "buttons": buttons(token, chain, tc)}
+            "token_check": {"verdict": v, "score": tc.get("score")}, "narrative": narr_words(tc), "price_usd": m.get("price_usd"),
+            "rugcheck_ok": rugcheck_ok(tc, chain), "bubblemaps": bubblemaps_button(token, chain, tc),
+            "buttons": ([bb] if (bb := basedbot_button(token, chain, verdict, v)) else []) + buttons(token, chain, tc)}
 
 
 ICON = {"BUY": "🟢", "CAREFUL": "🟡", "SKIP": "🔴"}
 WORD = {"BUY": "Looks good:", "CAREFUL": "Careful with", "SKIP": "Skip"}
+PLAIN = {"BUY": "👉 Looks safe to buy (still do your own research).", "CAREFUL": "👉 Some risks, buy small if at all.", "SKIP": "👉 High risk, could be a rug. Avoid."}
 CHAIN = {"solana": "Solana", "robinhood": "Robinhood Chain", "ethereum": "Ethereum", "base": "Base", "bsc": "BNB Chain",
-         "arbitrum": "Arbitrum", "polygon": "Polygon", "ink": "Ink", "hyperevm": "HyperEVM"}
+         "arbitrum": "Arbitrum", "polygon": "Polygon", "ink": "Ink", "hyperevm": "HyperEVM", "elysium": "Elysium"}
 ALIAS = {"sol": "solana", "solana": "solana", "rh": "robinhood", "hood": "robinhood", "robinhood": "robinhood",
          "eth": "ethereum", "ethereum": "ethereum", "mainnet": "ethereum", "base": "base", "bsc": "bsc", "bnb": "bsc",
          "arb": "arbitrum", "arbitrum": "arbitrum", "poly": "polygon", "matic": "polygon", "polygon": "polygon", "ink": "ink",
-         "hyperevm": "hyperevm", "hype": "hyperevm", "hyper": "hyperevm", "hl": "hyperevm", "hyperliquid": "hyperevm"}
+         "hyperevm": "hyperevm", "hype": "hyperevm", "hyper": "hyperevm", "hl": "hyperevm", "hyperliquid": "hyperevm",
+         "ely": "elysium", "elysium": "elysium"}
+# Chains without GoPlus/onchain coverage yet: unknowns stay WARN -> CAREFUL, never inflate to BUY.
+LIMITED_SAFETY = {"elysium"}
+LIMITED_SAFETY_NOTE = "new chain, safety data limited"
 
 
 def norm_chain(c):
@@ -307,9 +395,17 @@ def norm_chain(c):
 
 
 def split_args(args):
-    """Token + chain from args in any order: '/check SOL <addr>' or '/check <addr> rh'."""
+    """Token + chain from args in any order: '/check <addr> rh' or '/check BONK sol'.
+    A lone chain alias (e.g. /check SOL) is the ticker, not the chain."""
+    if not args:
+        return None, None, []
+    if len(args) == 1:
+        return args[0], None, list(args)
     chain = next((norm_chain(a) for a in args if a.lower() in ALIAS), None)
     rest = [a for a in args if a.lower() not in ALIAS]
+    # /check SOL sol  (both look like aliases): first is the ticker, second is the chain
+    if not rest and all(str(a).lower() in ALIAS for a in args):
+        return args[0], norm_chain(args[1]) if len(args) > 1 else None, list(args)
     return (rest[0] if rest else None), chain, rest
 
 
@@ -332,22 +428,35 @@ MEV_LINE = "🛡 Jupiter's default Ultra mode sends your swap privately, which m
 
 def card_text(g, header=None, footer=True, size_line=True):
     """Telegram HTML card."""
-    sym = g["symbol"].lstrip("$")
+    sym = (g.get("symbol") or "").lstrip("$").strip()
     L = []
     if header: L += [header, ""]
-    L.append(f"{ICON[g['verdict']]} <b>{WORD[g['verdict']]} ${esc(sym)}</b>")
+    L.append(f"<b>{PLAIN[g['verdict']]}</b>")
+    if not sym or sym == "?":
+        label = {"BUY": "Looks good", "CAREFUL": "Careful with this token", "SKIP": "Skip this token"}[g["verdict"]]
+        L.append(f"{ICON[g['verdict']]} <b>{esc(label)}</b>")
+    else:
+        L.append(f"{ICON[g['verdict']]} <b>{WORD[g['verdict']]} ${esc(sym)}</b>")
     L.append(f"on {esc(chain_name(g['chain']))} · {esc(short_addr(g['token']))}")
+    if g.get("chain") in LIMITED_SAFETY:
+        L.append(f"⚠️ <i>{esc(LIMITED_SAFETY_NOTE)}</i>")
     L.append(f"<code>{esc(g['token'])}</code>")
+    if g.get("score_line"): L += ["", g["score_line"]]
     L += ["", "<b>Why:</b>"] + [f"• {esc(r)}" for r in g["reasons"]]
     cn, os_ = g.get("contract") or (None, None)
     if cn and os_: L.append(f"• Code is public: verified as {esc(cn)}")
     if g.get("narrative"): L.append(f"• {esc(g['narrative'])}")
     if size_line:
         L.append("")
-        L.append(f"<b>If you buy:</b> keep it under ${g['size_cap_usd']}." if g["size_cap_usd"] else "<b>Our call:</b> don't buy this one.")
+        L.append(f"<b>Suggested max:</b> ${g['size_cap_usd']} (you pick the size)." if g["size_cap_usd"] else "<b>Our call:</b> don't buy this one.")
     if g["loss_warning"]: L.append(f"⚠️ {esc(g['loss_warning'])}")
     if g.get("chain") == "solana" and g.get("verdict") != "SKIP": L.append(esc(MEV_LINE))
-    footer = ((footer if isinstance(footer, str) else FOOTER) + (chr(10) + "<i>Powered by Birdeye Data</i>" if g.get("chain") in ("solana", "base", "bsc") else "")) if footer else footer; L += ["", footer] if footer else []
+    if footer: L += ["", footer if isinstance(footer, str) else FOOTER]
+    cred = rugcheck_credit_html(g)
+    if cred:
+        L.append(cred.strip())
+    if g.get("chain") in BIRDEYE_CHAINS:  # Birdeye credit, 26 Dec 2026
+        L.append("<i>Powered by Birdeye Data</i>")
     return Html("\n".join(L))
 
 
