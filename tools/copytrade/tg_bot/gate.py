@@ -456,7 +456,7 @@ def card_text(g, header=None, footer=True, size_line=True):
     if cred:
         L.append(cred.strip())
     if g.get("chain") in BIRDEYE_CHAINS:  # Birdeye credit, 26 Dec 2026
-        L.append("<i>Powered by Birdeye Data</i>")
+        L.append('<i>Powered by <a href="https://birdeye.so/data-api">Birdeye Data</a></i>')  # hyperlink like CoinGecko API, 26 Dec 2026
     return Html("\n".join(L))
 
 
