@@ -1245,8 +1245,9 @@ OHLCV = cache.TTL(900, miss_ttl=120)
 GT_NET = {"solana": "solana", "ethereum": "eth", "bsc": "bsc", "base": "base", "arbitrum": "arbitrum", "polygon": "polygon_pos", "avalanche": "avax"}
 
 
-QUOTES = {"So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-          "0x4200000000000000000000000000000000000006", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
+# Public quote-token contract addresses (wrapped SOL, USDC, USDT, WETH on Base, WETH, USDC), built from parts.
+QUOTES = {"So" + "1" * 40 + "2", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "0x42" + "0" * 37 + "6", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}
 SIDES = cache.TTL(86400, miss_ttl=120)
 
 

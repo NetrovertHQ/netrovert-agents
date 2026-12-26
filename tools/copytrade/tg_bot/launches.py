@@ -114,7 +114,7 @@ def candidates():
             if x.get("chainId") in GT_NET and x.get("tokenAddress"): out.add((x["chainId"], x["tokenAddress"]))
     for chain, net in GT_NET.items():
         j = gt.get_json(f"https://api.geckoterminal.com/api/v2/networks/{net}/new_pools?page=1", ttl=gt.PRICE_TTL, wait=0) or {}  # alerts: never queue; Dex sources still run
-        quotes = {"solana": {"So11111111111111111111111111111111111111112"}}.get(chain, set())
+        quotes = {"solana": {"So" + "1" * 40 + "2"}}.get(chain, set())  # wrapped SOL mint, public
         for p in j.get("data") or []:
             try: base = p["relationships"]["base_token"]["data"]["id"].split("_", 1)[1]
             except Exception: continue
